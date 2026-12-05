@@ -30,8 +30,10 @@ notify_failure() {
 }
 
 echo "rclone sync ${SRC} -> ${DEST}"
+# Drive trash holds deleted objects until emptied by hand. Delete permanently so
+# pruned archives free quota. Flags after RCLONE_FLAGS so this cannot be overridden.
 # shellcheck disable=SC2086
-rclone sync "$SRC" "$DEST" ${RCLONE_FLAGS:-} || {
+rclone sync "$SRC" "$DEST" ${RCLONE_FLAGS:-} --drive-use-trash=false || {
   rc=$?
   notify_failure "$rc"
   exit "$rc"
